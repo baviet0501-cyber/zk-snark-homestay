@@ -1,0 +1,19 @@
+# ZK Circuit files - không commit các file nhạy cảm
+*.zkey
+*.ptau
+verification_key.json
+proof.json
+public.json
+witness.wtns
+input.json
+temp_*.json
+
+# Compiled files
+*.r1cs
+*.sym
+password_check_js/
+
+# Chỉ commit file source
+!password_check.circom
+!README.md
+

@@ -1,0 +1,340 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    .zk-login-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .zk-login-card {
+        background: rgba(20, 20, 30, 0.95);
+        border-radius: 20px;
+        padding: 40px;
+        max-width: 500px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    
+    .zk-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .zk-header-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+    
+    .zk-header h2 {
+        color: white;
+        margin: 0 0 15px 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    
+    .zk-pills {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+    
+    .zk-pill {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .zk-pill.active {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .zk-header-desc {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+    
+    .zk-form-group {
+        margin-bottom: 25px;
+    }
+    
+    .zk-form-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #a0a0b0;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .zk-form-label-icon {
+        font-size: 18px;
+        color: #667eea;
+    }
+    
+    .zk-form-input {
+        width: 100%;
+        padding: 15px;
+        background: rgba(30, 30, 40, 0.8);
+        border: 2px solid #4ade80;
+        border-radius: 10px;
+        color: #4ade80;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+    
+    .zk-form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .zk-form-input::placeholder {
+        color: rgba(74, 222, 128, 0.5);
+    }
+    
+    .zk-input-wrapper {
+        position: relative;
+    }
+    
+    .zk-eye-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #4ade80;
+        font-size: 20px;
+        z-index: 10;
+    }
+    
+    .zk-security-box {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid #4ade80;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 25px 0;
+    }
+    
+    .zk-security-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    
+    .zk-security-icon {
+        font-size: 24px;
+        color: #4ade80;
+    }
+    
+    .zk-security-title {
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .zk-security-desc {
+        color: rgba(160, 160, 176, 0.8);
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+    }
+    
+    .zk-submit-btn {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    .zk-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .zk-submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .zk-status {
+        background: rgba(102, 126, 234, 0.2);
+        border: 1px solid #667eea;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 20px 0;
+        text-align: center;
+        color: #667eea;
+        font-size: 14px;
+        display: none;
+    }
+    
+    .zk-status.active {
+        display: block;
+    }
+    
+    .zk-loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 10px;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+<div class="zk-login-container">
+    <div class="zk-login-card">
+        <!-- Header -->
+        <div class="zk-header">
+            <div class="zk-header-icon">🔐</div>
+            <h2>ZK-Secure Login</h2>
+            <div class="zk-pills">
+                <span class="zk-pill active">Zero-Knowledge</span>
+                <span class="zk-pill active">Privacy-First</span>
+            </div>
+            <p class="zk-header-desc">
+                Login securely using Zero-Knowledge Proof. Your credentials are never sent to the server.
+            </p>
+    </div>
+
+        <!-- Form -->
+        <form id="zkLoginForm">
+            {% csrf_token %}
+            
+            <!-- Work Email -->
+            <div class="zk-form-group">
+                <label class="zk-form-label">
+                    <span class="zk-form-label-icon">✉️</span>
+                    <span>Work Email</span>
+                </label>
+                <input 
+                    type="email" 
+                    class="zk-form-input" 
+                    id="workEmail" 
+                    name="email"
+                    placeholder="name@role.company.com" 
+                    required
+                />
+            </div>
+            
+            <!-- ZK Secret Key -->
+            <div class="zk-form-group">
+                <label class="zk-form-label">
+                    <span class="zk-form-label-icon">🔑</span>
+                    <span>ZK Secret Key</span>
+                                            </label>
+                <div class="zk-input-wrapper">
+                    <input 
+                        type="password" 
+                        class="zk-form-input" 
+                        id="zkSecretKey" 
+                        name="password"
+                        placeholder="Enter your private key" 
+                        required
+                    />
+                    <span class="zk-eye-icon" id="toggleSecretKey">👁️</span>
+                                </div>
+                            </div>
+            
+            <!-- Status -->
+            <div class="zk-status" id="zkStatus"></div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="zk-submit-btn" id="loginBtn">
+                <span>🔓</span>
+                <span>Login Securely</span>
+            </button>
+        </form>
+                    </div>
+                </div>
+
+<!-- Load snarkjs từ CDN -->
+<script src="https://cdn.jsdelivr.net/npm/snarkjs@latest/build/snarkjs.min.js"></script>
+<!-- Load ZK auth utilities and login script -->
+<script src="{% static 'scripts/zk_auth_utils.js' %}"></script>
+<script src="{% static 'scripts/zk_login.js' %}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('zkLoginForm');
+    const secretKeyInput = document.getElementById('zkSecretKey');
+    const toggleSecretBtn = document.getElementById('toggleSecretKey');
+    const zkStatus = document.getElementById('zkStatus');
+    const loginBtn = document.getElementById('loginBtn');
+    
+    // Toggle password visibility
+    toggleSecretBtn.addEventListener('click', function() {
+        const type = secretKeyInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        secretKeyInput.setAttribute('type', type);
+    });
+    
+    // Form submission - ZK is default, no checkbox needed
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('workEmail').value;
+        const password = secretKeyInput.value;
+        
+        if (!email || !password) {
+            alert('Please fill in all required fields!');
+            return;
+        }
+        
+        // Show status
+        zkStatus.className = 'zk-status active';
+        zkStatus.innerHTML = '<div class="zk-loading"></div> Generating Zero-Knowledge Proof... (this may take a few seconds)';
+        loginBtn.disabled = true;
+        
+        try {
+            // Call ZK login (always use ZK, no fallback)
+            await window.zkLogin(email, password);
+        } catch (error) {
+            console.error('ZK Login error:', error);
+            zkStatus.className = 'zk-status active';
+            zkStatus.innerHTML = '❌ Error: ' + error.message;
+            loginBtn.disabled = false;
+            setTimeout(() => {
+                zkStatus.className = 'zk-status';
+            }, 5000);
+        }
+    });
+});
+</script>
+{% endblock content %}
+    

@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3.backup
+*.pot
+*.pyc
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Media files (optional - uncomment if you don't want to track media)
+# media/
+
+# Node modules (for ZK circuits)
+node_modules/
+
+# ZK Circuit generated files (keep source files)
+zk_circuits/*.zkey
+zk_circuits/*.ptau
+zk_circuits/*.r1cs
+zk_circuits/*.sym
+zk_circuits/*.wtns
+zk_circuits/proof.json
+zk_circuits/public.json
+zk_circuits/input.json
+zk_circuits/temp_*.json
+zk_circuits/*_js/
+
+# Keep verification keys (needed for backend)
+!zk_circuits/*_verification_key.json
+!zk_circuits/verification_key.json
+
+# Static ZK files (WASM and zkey needed for frontend)
+!static/zk_circuits/
+
+# Temporary files
+*.tmp
+*.temp

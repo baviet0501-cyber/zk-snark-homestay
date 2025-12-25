@@ -1,0 +1,15 @@
+[
+  {
+    "email": "khanq@it.company.com",
+    "secret": "itSecret1"
+  },
+  {
+    "email": "admin@it.company.com",
+    "secret": "itSecret2"
+  },
+  {
+    "email": "dev@it.company.com",
+    "secret": "itSecret3"
+  }
+]
+

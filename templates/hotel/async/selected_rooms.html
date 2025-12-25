@@ -1,0 +1,32 @@
+{# CHỈ sinh ra các <li class="selection-item"> ... #}
+{% for id, item in data.items %}
+<li class="selection-item"
+    data-key="{{ id }}"
+    data-hotel-id="{{ item.hotel_id }}"
+    data-room-type-id="{{ item.room_type }}"
+    data-check-in="{{ item.checkin }}"
+    data-check-out="{{ item.checkout }}"
+    data-hotel="{{ item.hotel_name }}"
+    data-total-days="{{ item.total_days }}"
+    data-adult="{{ item.adult }}"
+    data-children="{{ item.children }}"
+    data-phone="{{ item.phone }}"
+    data-average_rating="{{ item.average_rating }}"
+    data-rating_count="{{ item.rating_count }}"
+    data-image="{{ item.image_url }}"
+    data-total="{{ item.total }}"
+    data-address="{{ item.address }}">
+  <h5>
+    {{ item.hotel_name }}
+    <small>
+      <a style="cursor:pointer" class="delete-item" data-item="{{ id }}">
+        <i class="fas fa-trash" style="color:red;font-size:16px;"></i>
+      </a>
+    </small>
+  </h5>
+  <p><strong>Loại phòng:</strong> {{ item.room_name }} <strong>- Giường:</strong> {{ item.number_of_beds }}</p>
+  <span>{{ item.room_price_vnd }} VNĐ</span>
+</li>
+{% empty %}
+<li>Chưa có phòng nào.</li>
+{% endfor %}

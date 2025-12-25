@@ -1,0 +1,337 @@
+
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block content %}
+
+<div id="main_wrapper">
+  
+  <div id="titlebar" class="gradient">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12">
+          <h2>Checkout</h2>
+          <nav id="breadcrumbs">
+            <ul>
+              <li><a>Home</a></li>
+              <li><a>Hotel</a></li>
+              <li><a>Rooms</a></li>
+              <li>My selected rooms</li>
+              <li>Checkout</li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container margin-bottom-75">
+    <div class="row">
+      <div class="col-lg-8 col-md-8 utf_listing_payment_section">
+	    <div class="notification warning closeable">
+			<p><span>Lưu ý!</span> Vui lòng kiểm tra đơn hàng của bạn trước khi thanh toán.</p>
+			<a class="close" href="#"></a> 
+		  </div>
+        <div class="utf_booking_listing_section_form margin-bottom-40">
+            <h3><i class="fas fa-bed"></i> Phòng đã chọn</h3>
+            <div class="utf_listing_section">
+                    <div class="utf_pricing_list_section">
+                        <ul>
+                            {% for r in booking.room.all %}
+                                <li>
+                                    <h5>{{r}} </h5>
+                                    <p><strong>Giường:</strong> {{r.number_of_beds}}</p>
+                                    <span>{{r.room_type.price_vnd}} VNĐ</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+            </div>
+        </div>
+            
+      <div class="utf_booking_listing_section_form margin-bottom-40">
+		  <h3><i class="fas fa-user"></i> Thông tin thanh toán</h3>
+			<div class="row">
+			  <div class="col-md-12">
+				<label>First Name</label>
+				<input name="full_name" type="text" value="{{booking.full_name}}" readonly placeholder="First Name">
+			  </div>
+			  <div class="col-md-6">
+				<div class="medium-icons">
+				  <label>E-Mail</label>
+				  <input name="email" id="email" type="text" value="{{booking.email}}" readonly placeholder="Email">
+				</div>
+			  </div>
+			  <div class="col-md-6">
+				<div class="medium-icons">
+				  <label>Phone</label>
+				  <input name="phone" type="text" value="{{booking.phone}}" readonly >
+				</div>
+			  </div>
+              <div class="col-lg-12">
+			  </div>
+			</div>
+		</div>
+
+		
+	  </div>
+      <div class="col-lg-4 col-md-4 margin-top-0 utf_listing_payment_section">
+        <div class="utf_booking_listing_item_container compact utf_order_summary_widget_section">
+          <div class="listing-item"> <img src="{{booking.hotel.image.url}}" alt="">
+            <div class="utf_listing_item_content">              
+              <h3 style="text-transform: uppercase;">{{booking.hotel.name}}</h3>
+              <span><i class="fa fa-map-marker"></i>{{booking.hotel.address}}</span>
+						<span><i class="fa fa-phone"></i> {{booking.hotel.mobile}}</span>											
+			  <div class="utf_star_rating_section" data-rating="{{ booking.hotel.average_rating|stringformat:'.1f' }}">
+				<div class="utf_counter_star_rating">{{booking.hotel.rating_count}} Đánh giá</div>
+			  </div>
+			</div>
+          </div>
+        </div>
+        <div class="boxed-widget opening-hours summary margin-top-0">
+          <h3><i class="fa fa-calendar-check-o"></i> Tóm tắt đặt phòng</h3>
+          <ul>
+            <li>Check-in <span>{{booking.check_in_date}}</span></li>
+			      <li>Check-out <span>{{booking.check_out_date}}</span></li>   
+            <li>Tổng số ngày <span>{{booking.total_days}} Ngày</span></li>         
+            <li>Người lớn <span>{{ booking.num_adults }} Người lớn</span></li>
+            <li>Trẻ em <span>{{ booking.num_children }} Trẻ em</span></li>
+			      <li>V.A.T <span>0</span></li>
+            
+            {% if booking.saved != 0 %}
+            <li>Trước giảm giá<span>-{{booking.before_discount_vnd}} VNĐ</span></li>
+			      <li>Giảm giá<span>-{{booking.saved_vnd}} VNĐ</span></li>
+            {% endif %}
+
+            <li class="total-costs">
+              <form action="" method="POST">
+                {% csrf_token %}
+                <div class="col-md-8">
+                  <input id="couponCode" name="code" placeholder="Nhập mã giảm giá" required="" type="text">
+                </div>
+                <div class="col-md-4">
+                  <input type="submit" class="coupon_code" value="Áp dụng">	
+                </div>
+              </form>
+              <div class="clearfix"></div>
+            </li>
+            <li class="total-costs">Tổng chi phí <span>{{booking.total_vnd}} VNĐ</span></li>
+          </ul>
+
+          <button style="width: 100%; margin-top: 17px" id="btn-vietqr" class="button fullwidth utf_button" type="button">
+            <i class="fa-solid fa-building-columns"></i> Banking
+          </button>
+          <div style="margin-top: 10px;">
+            <label style="font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            </label>
+          </div>
+          <div id="paypal-buttons" style="margin-top:12px;"></div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="vietqr-overlay" class="vietqr-overlay" aria-hidden="true">
+  <div class="vietqr-backdrop" data-close="true"></div>
+  <div class="vietqr-modal" role="dialog" aria-modal="true" aria-labelledby="vietqr-title">
+    <button class="vietqr-close" type="button" aria-label="Đóng" data-close="true"> × </button>
+    <h3 id="vietqr-title">Quét mã để chuyển khoản</h3>
+
+    <div id="vietqr-loading" class="vietqr-loading" hidden aria-live="polite">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="text">Đang tạo mã QR…</span>
+    </div>
+    <img id="vietqr-img" alt="Mã VietQR" class="vietqr-img" />
+    <div id="vietqr-info" class="vietqr-info"></div>
+
+    <button id="btn-qr-confirm" hidden class="button">Xác nhận đã chuyển khoản thành công</button>
+  </div>
+</div>
+
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id }}&currency={{ paypal_currency }}&intent=capture"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<!-- Load snarkjs và zk_payment.js cho ZK Payment -->
+<script src="https://cdn.jsdelivr.net/npm/snarkjs@latest/build/snarkjs.min.js"></script>
+<script src="{% static 'scripts/zk_payment.js' %}"></script>
+
+<script>
+(() => {
+  // --- CSRF helper ---
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  const csrftoken = getCookie('csrftoken');
+  const bookingId = "{{ booking.booking_id }}";
+
+  // --- VietQR elements ---
+  const btnOpen    = document.getElementById('btn-vietqr');
+  const overlay    = document.getElementById('vietqr-overlay');
+  const img        = document.getElementById('vietqr-img');
+  const info       = document.getElementById('vietqr-info');
+  const loadingEl  = document.getElementById('vietqr-loading');
+  const btnConfirm = document.getElementById('btn-qr-confirm');
+  const modal      = overlay ? overlay.querySelector('.vietqr-modal') : null;
+
+  function openModal(){
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden','false');
+    document.body.classList.add('modal-open');
+  }
+  function closeModal(){
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden','true');
+    document.body.classList.remove('modal-open');
+
+    // reset UI
+    if (modal) modal.classList.remove('is-loading');
+    if (img) img.removeAttribute('src');
+    if (info) info.innerHTML = '';
+    if (loadingEl) loadingEl.hidden = true;
+    if (btnConfirm){
+      btnConfirm.hidden = true;
+      btnConfirm.disabled = false;
+    }
+  }
+
+  // --- Mở modal + tạo QR ---
+  btnOpen?.addEventListener('click', async () => {
+    if (!modal) return;
+
+    // bật trạng thái chờ
+    modal.classList.add('is-loading');
+    loadingEl.hidden = false;
+    info.innerHTML = '';
+    img.removeAttribute('src');
+    btnConfirm.hidden = true;
+
+    openModal();
+
+    try{
+      const res  = await fetch(`/payment/vietqr/${bookingId}/initiate/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken }
+      });
+      const data = await res.json();
+
+      if(!res.ok || !data.ok){
+        modal.classList.remove('is-loading');
+        info.innerHTML = `<span style="color:#c00">${data.error || "Không tạo được mã VietQR."}</span>`;
+        loadingEl.hidden = true;
+        img.removeAttribute('src');
+        return;
+      }
+
+      // Lưu ý nổi bật (nếu muốn đậm hơn hãy thêm CSS .vietqr-info.note như mình đã hướng dẫn)
+      info.innerHTML =
+        `&#9888;&#65039; <strong>Lưu ý:</strong> Vui lòng kiểm tra kỹ nội dung chuyển khoản:
+         <span class="code">${data.add_info}</span> trước khi chuyển khoản!`;
+
+      // Chỉ tắt loading khi ảnh QR load xong
+      img.onload = () => {
+        loadingEl.hidden = true;
+        modal.classList.remove('is-loading');
+        btnConfirm.hidden = false;   // chỉ hiện khi QR đã hiển thị xong
+      };
+      img.onerror = () => {
+        loadingEl.hidden = true;
+        modal.classList.remove('is-loading');
+        info.innerHTML = `<span style="color:#c00">Không tải được ảnh QR. Vui lòng thử lại.</span>`;
+      };
+      img.src = data.qr_url;
+
+    }catch(err){
+      console.error(err);
+      loadingEl.hidden = true;
+      modal.classList.remove('is-loading');
+      info.innerHTML = `<span style="color:#c00">Lỗi khi khởi tạo chuyển khoản.</span>`;
+    }
+  });
+
+  // --- Xác nhận đã chuyển khoản ---
+  btnConfirm?.addEventListener('click', async () => {
+    try{
+      const res  = await fetch(`/payment/vietqr/${bookingId}/confirm/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken }
+      });
+      const data = await res.json();
+      if(!res.ok || !data.ok){
+        alert(data.error || "Không thể xác nhận.");
+        return;
+      }
+      alert("Chúng tôi sẽ đối soát giao dịch và xác nhận sớm.");
+      closeModal();
+      window.location.href = "/dashboard/";
+    }catch(err){
+      console.error(err);
+      alert("Lỗi khi xác nhận.");
+    }
+  });
+
+  // --- Đóng overlay ---
+  overlay?.addEventListener('click', (e)=>{
+    if (e.target.dataset.close === 'true') closeModal();
+  });
+  document.addEventListener('keydown', (e)=>{
+    if (e.key === 'Escape' && overlay?.classList.contains('show')) closeModal();
+  });
+
+  // --- PayPal Buttons ---
+  if (window.paypal && "{{ paypal_client_id }}") {
+    const bookingTotalVND = {{ booking.total|default:0 }};
+    
+    paypal.Buttons({
+      style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
+
+      // Tạo order với ZK-SNARK Commitment Scheme (tự động, không cần checkbox)
+      createOrder: function(data, actions) {
+        const csrftoken = (document.cookie.match(/csrftoken=([^;]+)/)||[])[1] || '';
+        
+        // Luôn sử dụng ZK Payment với Commitment Scheme (ẩn giá tiền)
+        console.log('Using ZK Payment with Commitment Scheme for booking:', bookingId, 'Total VND:', bookingTotalVND, '(ẩn trong proof)');
+        return window.zkPaymentCreateOrder({
+          bookingId: bookingId,
+          totalVND: bookingTotalVND,
+          csrfToken: csrftoken
+        }).catch(err => {
+          console.error('ZK Payment error:', err);
+          alert('Lỗi ZK Payment: ' + err.message);
+          throw err;
+        });
+      },
+
+      // capture ở backend
+      onApprove: function(data, actions) {
+        return fetch(`/payment/paypal/${bookingId}/capture/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/)||[])[1] || ''
+          },
+          body: JSON.stringify({ orderID: data.orderID })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (!data.ok) throw new Error(data.error || 'Capture failed');
+          window.location.href = "/dashboard/"; // Thành công -> Dashboard
+        })
+        .catch(err => {
+          alert("Thanh toán PayPal lỗi: " + err.message);
+        });
+      },
+
+      onError: function(err) {
+        alert("PayPal error: " + err);
+      }
+    }).render('#paypal-buttons');
+  }
+})();
+</script>
+
+
+  
+{% endblock content %}
+
+

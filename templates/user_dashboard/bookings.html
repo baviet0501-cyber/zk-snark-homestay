@@ -1,0 +1,91 @@
+
+{% extends 'partials/dashboard_base.html' %}
+{% load static %}
+{% block content %}
+
+    <!-- Dashboard -->
+    <div id="dashboard">
+        <a href="#" class="utf_dashboard_nav_responsive"><i class="fa fa-reorder"></i> Bảng điều khiển</a>
+        {% include 'partials/dashboard_sidebar.html' %}
+        <div class="utf_dashboard_content">
+            
+           
+            <div class="row"> 
+                <div class="col-lg-12 col-md-12">
+                  <div class="utf_dashboard_list_box margin-top-0">
+                    <div class="sort-by my_sort_by">
+                        <div class="utf_sort_by_select_item">
+                          <select data-placeholder="All Listing" class="utf_chosen_select_single">
+                            <option>Tất cả đơn đặt</option>
+                            <option>Đơn đã thanh toán</option>
+                            <option>Đơn chưa thanh toán</option>
+
+                          </select>
+                        </div>
+                    </div>
+                    <h4>Lịch sử đặt phòng</h4>
+                    <ul>
+                        
+                        {% for b in bookings %}
+                            <li class="utf_approved_booking_listing">
+                                <div class="utf_list_box_listing_item bookings">
+                                <div class="utf_list_box_listing_item_content">
+                                    <div class="inner">
+                                    <h3>{{b.full_name|title}} <span class="utf_booking_listing_status">{{b.get_payment_status_display|title}}</span></h3>
+                                    <div class="utf_inner_booking_listing_list">
+                                        <h5>Khách sạn: </h5>
+                                        <ul class="utf_booking_listing_list">
+                                        <li>{{b.hotel.name}}</li>						  						  
+                                        </ul>
+                                    </div>
+                                    <div class="utf_inner_booking_listing_list">
+                                        <h5>Checkin Date:</h5>
+                                        <ul class="utf_booking_listing_list">
+                                          <li class="highlighted">{{b.check_in_date}}</li>
+                                        </ul>
+                                      </div>
+                                      <div class="utf_inner_booking_listing_list">
+                                        <h5>Checkout Date:</h5>
+                                        <ul class="utf_booking_listing_list">
+                                          <li class="highlighted">{{b.check_out_date}}</li>
+                                        </ul>
+                                      </div>
+                                      <div class="utf_inner_booking_listing_list">
+                                        <h5>Tổng số ngày:</h5>
+                                        <ul class="utf_booking_listing_list">
+                                          <li class="highlighted">{{ b.total_days }} Ngày</li>
+                                        </ul>
+                                      </div>
+                                      <div class="utf_inner_booking_listing_list">
+                                        <h5>Người lớn:</h5>
+                                        <ul class="utf_booking_listing_list">
+                                          <li class="highlighted">{{ b.num_adults }} Người lớn</li>
+                                        </ul>
+                                      </div>
+                                      <div class="utf_inner_booking_listing_list">
+                                        <h5>Trẻ em:</h5>
+                                        <ul class="utf_booking_listing_list">
+                                          <li class="highlighted">{{ b.num_children }} Trẻ em</li>
+                                        </ul>
+                                      </div>
+                                   
+                                    <div class="utf_inner_booking_listing_list">
+                                        <h5>Giá:</h5>
+                                        <ul class="utf_booking_listing_list">
+                                            <li class="highlighted">{{b.total}}</li>
+                                        </ul>
+                                    </div>					  					  
+                                    </div>
+                                </div>
+                                </div>
+                                <div class=""> <a href="{% url 'dashboard:booking_detail' b.booking_id %}" class="button gray reject"><i class="fas fa-eye"></i> Xem chi tiết đặt phòng</a> </div>
+                            </li>
+                        {% endfor %}
+                      
+                    </ul>
+                  </div>		  
+                </div>
+              </div>
+        </div>
+    </div>
+{% endblock content %}

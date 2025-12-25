@@ -1,0 +1,191 @@
+
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block content %}
+
+<div id="main_wrapper" class="selection-list">
+  
+  <div id="titlebar" class="gradient">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12">
+          <h2>All Room Selections</h2>
+          <nav id="breadcrumbs">
+            <ul>
+              <li><a>Home</a></li>
+              <li><a>Hotel</a></li>
+              <li><a>Rooms</a></li>
+              <li>My selected rooms</li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container margin-bottom-75">
+    <div class="row">
+      <div class="col-lg-8 col-md-8 utf_listing_payment_section">
+	    
+        <div class="utf_booking_listing_section_form margin-bottom-40">
+            <h3><i class="fas fa-bed"></i> Chọn phòng để tiến hành thanh toán</h3>
+            <div class="utf_listing_section">
+                    <div class="utf_pricing_list_section">
+                        <ul>
+                          {% for id, item in data.items %}
+                            <li class="selection-item {% if forloop.first %}is-active{% endif %}"
+                                data-key="{{ id }}"
+                                data-hotel-id="{{ item.hotel_id }}"
+                                data-room-type-id="{{ item.room_type }}"
+                                data-check-in="{{ item.checkin }}"
+                                data-check-out="{{ item.checkout }}"
+                                data-hotel="{{ item.hotel_name }}"
+                                data-total-days="{{ item.total_days }}"
+                                data-adult="{{ item.adult }}"
+                                data-children="{{ item.children }}"
+                                data-phone="{{ item.phone }}"
+                                data-average_rating="{{ item.average_rating }}"
+                                data-rating_count="{{ item.rating_count }}"
+                                data-image="{{ item.image_url }}"
+                                data-total="{{ item.total }}"
+                                data-total_days="{{ item.total_days }}"
+                                data-address="{{ item.address }}">
+                              <h5>
+                                {{ item.hotel_name }}
+                                <small>
+                                  <a style="cursor:pointer" class="delete-item" data-item="{{ id }}">
+                                    <i class="fas fa-trash" style="color:red;font-size:16px;"></i>
+                                  </a>
+                                </small>
+                              </h5>
+                              <p><strong>Loại phòng:</strong> {{ item.room_name }} <strong>- Giường:</strong> {{ item.number_of_beds }}</p>
+                              <span>{{ item.room_price_vnd }} VNĐ</span>
+                            </li>
+                          {% empty %}
+                            <li>Chưa có phòng nào.</li>
+                          {% endfor %}
+                        </ul>
+                    </div>
+            </div>
+        </div>
+        <div class="utf_booking_listing_section_form margin-bottom-40">
+  <h3><i class="fas fa-check-circle"></i> Cập nhật lựa chọn</h3>
+  <div class="utf_listing_section">
+    <div class="utf_pricing_list_section">
+      <form class="row with-forms margin-top-0"
+            method="POST"
+            action="{% url 'booking:check_room_availability' %}">
+        {% csrf_token %}
+
+        <input type="hidden" id="hotel-id" name="hotel-id" value="{{ hotel.id }}">
+
+        <div class="col-lg-12 col-md-12 select_date_box">
+          <label>Check-in Date</label>
+          <input type="date" id="checkin-input" name="checkin" value="{{ checkin }}" placeholder="Select Date">
+        </div>
+
+        <div class="col-lg-12 col-md-12 select_date_box">
+          <label>Check-out Date</label>
+          <input type="date" id="checkout-input" name="checkout" value="{{ checkout }}" placeholder="Select Date">
+        </div>
+
+        <div class="with-forms">
+          <div class="col-lg-12 col-md-12">
+            <a href="#">Khách <span class="qtyTotal" style="visibility:hidden;" name="qtyTotal"></span></a>
+            <div class="panel-dropdown-content">
+              <div class="qtyButtons">
+                <div class="qtyTitle">Người lớn</div>
+                <input type="text" id="adult-input" name="adult" value="{{ adult|default:'1' }}">
+              </div>
+              <div class="qtyButtons">
+                <div class="qtyTitle">Trẻ em</div>
+                <input type="text" id="children-input" name="children" value="{{ children|default:'0' }}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a style="margin-top: 50px;">Chọn loại phòng*</a>
+        <select name="room-type" id="room-type-select">
+          <option value="">Chọn phòng</option>
+          {% for r in hotel.hotel_room_types %}
+            <option value="{{ r.slug }}" data-rt-id="{{ r.id }}">{{ r.type }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="utf_progress_button button fullwidth_block margin-top-5">
+          <i class="fas fa-check-circle"></i> Cập nhật
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+            
+      <form class="utf_booking_listing_section_form margin-bottom-40" method="POST" action="{% url 'hotel:checkout_item' %}">
+        {% csrf_token %}
+        <input type="hidden" name="selected_item_id" id="selected_item_id">
+        <h3><i class="fas fa-user"></i> Thông tin thanh toán</h3>
+        <div class="row">
+          <div class="col-md-12">
+          <label>First Name</label>
+          <input name="full_name" type="text" value="{{request.user.profile.full_name|title}}" placeholder="First Name">
+          </div>
+          <div class="col-md-6">
+          <div class="medium-icons">
+            <label>E-Mail</label>
+            <input name="email" type="text" value="{{request.user.email}}" placeholder="Email">
+          </div>
+          </div>
+          <div class="col-md-6">
+          <div class="medium-icons">
+            <label>Phone</label>
+            <input name="phone" type="text" value="{{request.user.phone}}" placeholder="Phone">
+          </div>
+          </div>
+          <div class="col-lg-12">
+            <button type="submit" class="button utf_booking_confirmation_button margin-top-20 margin-bottom-10">Tiếp tục thanh toán<i class="fas fa-right-arrow"></i></button> 		
+          </div>
+        </div>
+		</form>
+
+		
+	  </div>
+      <div class="col-lg-4 col-md-4 margin-top-0 utf_listing_payment_section">
+        <div class="utf_booking_listing_item_container compact utf_order_summary_widget_section">
+          <div class="listing-item"> <img id="selected-img" src="" alt="">
+            <div style="bottom: 12px;" class="utf_listing_item_content">              
+              <h3 style="text-transform: uppercase;" id="d-name"></h3>
+              <span>
+                <i class="fa fa-map-marker" ></i>
+                <strong id="d-address"></strong>
+              </span>				
+						  <span>
+                <i class="fa fa-phone" ></i> 
+                <strong id="d-phone"></strong>
+              </span>		
+              <div class="reviews_stars">
+                <div id="star-rating" class="utf_star_rating_section" data-rating="5"></div>
+				        <div class="utf_counter_star_rating" id="d-rating_count"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="boxed-widget opening-hours summary margin-top-0">
+          <h3><i class="fa fa-calendar-check-o"></i> Tóm tắt đặt phòng</h3>
+          <ul>
+            <li>Check-in <span id="d-checkin"></span></li>
+            <li>Check-out <span id="d-checkout"></span></li>            
+            <li>Tổng số ngày <span id="d-total-days"></span></li>            
+            <li>Người lớn <span id="d-adult"></span></li>
+            <li>Trẻ em <span id="d-children"></span></li>
+			      <li>V.A.T <span>0</span></li>
+            <li class="total-costs">Tổng chi phí <span id="d-total"></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+{% endblock content %}
